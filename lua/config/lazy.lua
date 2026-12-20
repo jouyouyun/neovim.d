@@ -64,8 +64,25 @@ require('lazy').setup({
         vim.lsp.config(server, { capabilities = capabilities })
         vim.lsp.enable(server)
       end
+      local mason_servers = {
+        { pkg = 'clangd', bin = 'clangd' },
+        { pkg = 'gopls@v0.16.2', bin = 'gopls' },
+        { pkg = 'pyright', bin = 'pyright-langserver', requires = 'npm' },
+        { pkg = 'ts_ls', bin = 'typescript-language-server', requires = 'npm' },
+        { pkg = 'rust_analyzer', bin = 'rust-analyzer' },
+        { pkg = 'lua_ls', bin = 'lua-language-server' },
+        { pkg = 'emmet_language_server', bin = 'emmet-language-server', requires = 'npm' },
+      }
+      local ensure_installed = {}
+      for _, item in ipairs(mason_servers) do
+        local installed = vim.fn.executable(item.bin) == 1
+        local can_install = not item.requires or vim.fn.executable(item.requires) == 1
+        if not installed and can_install then
+          table.insert(ensure_installed, item.pkg)
+        end
+      end
       require('mason-lspconfig').setup({
-        ensure_installed = { 'clangd', 'gopls@v0.16.2', 'pyright', 'ts_ls', 'rust_analyzer', 'lua_ls', 'emmet_language_server' },
+        ensure_installed = ensure_installed,
       })
     end,
   },
