@@ -1,5 +1,7 @@
 local map = vim.keymap.set
 local opts = { noremap = true, silent = true }
+-- Quickfix jumps are not silenced so E42 (empty quickfix) stays visible.
+local qf_opts = { noremap = true, silent = false }
 
 map('n', '<leader>w', '<cmd>write!<cr>', opts)
 vim.api.nvim_create_user_command('W', function()
@@ -50,15 +52,18 @@ end, opts)
 map('n', '<leader>fl', '<cmd>NvimTreeToggle<cr>', opts)
 map('n', '<leader>tl', '<cmd>AerialToggle<cr>', opts)
 map('n', '<leader>/', '<cmd>Telescope live_grep<cr>', opts)
+-- Send current Telescope results to quickfix, then ;n / ;p can jump them.
 map('n', '<leader>sl', '<cmd>copen<cr>', opts)
-map('n', '<leader>n', '<cmd>cnext<cr>', opts)
-map('n', '<leader>p', '<cmd>cprevious<cr>', opts)
+map('n', '<leader>n', '<cmd>cnext<cr>', qf_opts)
+map('n', '<leader>p', '<cmd>cprevious<cr>', qf_opts)
 map('n', '<C-x><C-f>', '<cmd>Telescope find_files<cr>', opts)
 map('n', '<C-x>b', '<cmd>Telescope buffers<cr>', opts)
 map('n', '<C-x><C-b>', '<cmd>Telescope oldfiles<cr>', opts)
 map('n', '<F3>', '<cmd>Telescope grep_string<cr>', opts)
 map('n', '<leader>mp', '<cmd>RenderMarkdown toggle<cr>', opts)
-map('n', '<S-f>', function() require('conform').format({ async = true, lsp_fallback = true }) end, opts)
+-- Format on ';f': '<S-f>' would shadow the native F (backward find), because
+-- terminals send Shift+f as the same bytes as 'F'.
+map('n', '<leader>f', function() require('conform').format({ async = true, lsp_fallback = true }) end, opts)
 
 local lsp = vim.lsp.buf
 map('n', 'gd', lsp.definition, opts)

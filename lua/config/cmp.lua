@@ -7,7 +7,15 @@ cmp.setup({
     ['<C-n>'] = cmp.mapping.select_next_item(),
     ['<C-p>'] = cmp.mapping.select_prev_item(),
     ['<C-Space>'] = cmp.mapping.complete(),
-    ['<CR>'] = cmp.mapping.confirm({ select = false }),
+    -- Confirm only an explicitly selected entry; otherwise pass <CR> through
+    -- untouched so it cannot be executed twice (e.g. with mini.pairs).
+    ['<CR>'] = cmp.mapping(function(fallback)
+      if cmp.get_selected_entry() then
+        cmp.confirm({ select = false })
+      else
+        fallback()
+      end
+    end),
     ['<Tab>'] = cmp.mapping(function(fallback) if cmp.visible() then cmp.select_next_item() elseif luasnip.expand_or_jumpable() then luasnip.expand_or_jump() else fallback() end end, { 'i', 's' }),
     ['<S-Tab>'] = cmp.mapping(function(fallback) if cmp.visible() then cmp.select_prev_item() elseif luasnip.jumpable(-1) then luasnip.jump(-1) else fallback() end end, { 'i', 's' }),
   }),

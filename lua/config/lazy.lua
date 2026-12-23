@@ -39,7 +39,25 @@ require('lazy').setup({
   { 'numToStr/Comment.nvim', event = 'VeryLazy', opts = {} },
   { 'echasnovski/mini.pairs', event = 'InsertEnter', opts = {} },
   { 'echasnovski/mini.ai', event = 'VeryLazy', opts = {} },
-  { 'echasnovski/mini.surround', event = 'VeryLazy', opts = {} },
+  -- Use 'gs' prefix: mini.surround maps bare 's' to <Nop> when its mappings
+  -- start with 's', which disables the built-in substitute in normal and
+  -- visual mode.
+  {
+    'echasnovski/mini.surround',
+    event = 'VeryLazy',
+    opts = {
+      mappings = {
+        add = 'gsa',
+        delete = 'gsd',
+        find = 'gsf',
+        find_left = 'gsF',
+        highlight = 'gsh',
+        replace = 'gsr',
+        suffix_last = 'l',
+        suffix_next = 'n',
+      },
+    },
+  },
   { 'mg979/vim-visual-multi', event = 'VeryLazy' },
   {
     'nvim-treesitter/nvim-treesitter',

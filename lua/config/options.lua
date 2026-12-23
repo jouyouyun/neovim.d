@@ -19,7 +19,9 @@ opt.ttimeoutlen = 10
 opt.foldcolumn = '1'
 opt.wrap = true
 opt.linebreak = true
-opt.textwidth = 500
+-- 0 disables auto hard-wrap while typing; wrap/linebreak above still
+-- soft-wrap the display.
+opt.textwidth = 0
 opt.autoindent = true
 opt.smartindent = true
 opt.expandtab = true
