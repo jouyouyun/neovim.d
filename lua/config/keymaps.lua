@@ -4,21 +4,7 @@ local opts = { noremap = true, silent = true }
 local qf_opts = { noremap = true, silent = false }
 
 map('n', '<leader>w', '<cmd>write!<cr>', opts)
-vim.api.nvim_create_user_command('W', function()
-  local filename = vim.api.nvim_buf_get_name(0)
-  if filename == '' or vim.bo.buftype ~= '' then
-    vim.notify('W requires a normal buffer with a filename', vim.log.levels.ERROR)
-    return
-  end
-  vim.cmd('write !sudo tee -- ' .. vim.fn.shellescape(filename, true) .. ' > /dev/null')
-  if vim.v.shell_error ~= 0 then
-    vim.notify('Privileged write failed; buffer edits are still unsaved', vim.log.levels.ERROR)
-    return
-  end
-  local cursor = vim.api.nvim_win_get_cursor(0)
-  vim.cmd('edit!')
-  vim.api.nvim_win_set_cursor(0, cursor)
-end, { desc = 'Write current file using sudo' })
+vim.api.nvim_create_user_command('W', function() require('config.sudo').write() end, { desc = 'Write current file using sudo' })
 map('n', '<leader>W', '<cmd>W<cr>', opts)
 map('n', '<leader>q', '<cmd>bdelete<cr>', opts)
 map('n', '<leader>Q', '<cmd>qa!<cr>', opts)

@@ -27,7 +27,7 @@ The configuration intentionally removes the old Vim-only stack: vim-plug, vim-ls
 ./install.sh
 ```
 
-The script installs `init.lua` and `lua/` into `${XDG_CONFIG_HOME:-$HOME/.config}/nvim`. This is a **copy**, not a symlink: run the script again after editing this repository, then restart Neovim. Existing sessions keep their loaded options.
+The script installs `init.lua`, `lua/`, and `ftplugin/` into `${XDG_CONFIG_HOME:-$HOME/.config}/nvim`. This is a **copy**, not a symlink: run the script again after editing this repository, then restart Neovim. Existing sessions keep their loaded options.
 
 On first startup, `lazy.nvim` is bootstrapped automatically and plugins are installed. The configured Tree-sitter parsers install asynchronously; already open buffers are retried when installation finishes. `:TSLog` shows parser installation failures, and `:TSInstall <language>` retries an individual parser. Plugin updates run `:TSUpdate`.
 
@@ -46,6 +46,10 @@ Common tools include `clangd`, `gopls`, `pyright`, `typescript-language-server`,
 ## Preserved shortcuts
 
 The original leader remains `;`. Existing save, buffer, tab, window, clipboard, search, file-tree, formatting, and Go-oriented leader shortcuts remain available where their modern replacements provide the same behavior. LSP symbol outline is now `<leader>tl`; LSP hover is `<leader>lh`, avoiding the original `K` page-up mapping conflict.
+
+`;W` (`:W`) opens a terminal for sudo authentication when needed. A failed or cancelled write leaves the buffer edits intact.
+
+Regular files larger than 3 MiB open in plain-text mode: syntax highlighting, Tree-sitter, LSP, Git signs, completion, persistent undo, and modelines are skipped for that buffer. Line wrapping is off; editing and saving still work.
 
 ## Mouse behavior
 

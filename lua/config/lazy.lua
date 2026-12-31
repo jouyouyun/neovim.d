@@ -35,7 +35,22 @@ require('lazy').setup({
     opts = { layout = { default_direction = 'right', max_width = { 32, 0.2 } }, show_guides = true },
   },
   { 'nvim-lualine/lualine.nvim', event = 'VeryLazy', dependencies = { 'nvim-tree/nvim-web-devicons' }, opts = { options = { globalstatus = true, theme = 'auto' }, extensions = { 'nvim-tree', 'quickfix' } } },
-  { 'lewis6991/gitsigns.nvim', event = 'BufReadPre', opts = {} },
+  {
+    'lewis6991/gitsigns.nvim',
+    event = { 'BufReadPre', 'BufNewFile' },
+    opts = { auto_attach = false },
+    config = function(_, opts)
+      local gitsigns = require('gitsigns')
+      gitsigns.setup(opts)
+      vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufNewFile', 'BufFilePost', 'BufWritePost' }, {
+        group = vim.api.nvim_create_augroup('user_gitsigns', { clear = true }),
+        callback = function(args)
+          if vim.b[args.buf].bigfile_options or vim.bo[args.buf].buftype ~= '' then return end
+          gitsigns.attach({ bufnr = args.buf, trigger = args.event })
+        end,
+      })
+    end,
+  },
   { 'numToStr/Comment.nvim', event = 'VeryLazy', opts = {} },
   { 'echasnovski/mini.pairs', event = 'InsertEnter', opts = {} },
   { 'echasnovski/mini.ai', event = 'VeryLazy', opts = {} },
@@ -67,7 +82,19 @@ require('lazy').setup({
     config = function() require('config.treesitter').setup() end,
   },
   { 'windwp/nvim-ts-autotag', ft = { 'html', 'javascript', 'typescript', 'javascriptreact', 'typescriptreact', 'vue' }, opts = {} },
-  { 'HiPhish/rainbow-delimiters.nvim', event = { 'BufReadPost', 'BufNewFile' }, config = function() vim.g.rainbow_delimiters = { strategy = { [''] = require('rainbow-delimiters').strategy.global, vim = require('rainbow-delimiters').strategy['local'] }, query = { [''] = 'rainbow-delimiters', lua = 'rainbow-blocks' }, priority = { [''] = 110, lua = 210 }, highlight = { 'RainbowRed', 'RainbowYellow', 'RainbowBlue', 'RainbowOrange', 'RainbowGreen', 'RainbowViolet', 'RainbowCyan' } } end },
+  {
+    'HiPhish/rainbow-delimiters.nvim', event = 'FileType',
+    config = function()
+      local strategy = require('rainbow-delimiters').strategy
+      vim.g.rainbow_delimiters = {
+        blacklist = { 'bigfile' },
+        strategy = { [''] = strategy.global, vim = strategy['local'] },
+        query = { [''] = 'rainbow-delimiters', lua = 'rainbow-blocks' },
+        priority = { [''] = 110, lua = 210 },
+        highlight = { 'RainbowRed', 'RainbowYellow', 'RainbowBlue', 'RainbowGreen', 'RainbowCyan', 'RainbowViolet', 'RainbowOrange' },
+      }
+    end,
+  },
   {
     'williamboman/mason.nvim', cmd = 'Mason', build = ':MasonUpdate', opts = {},
   },
